@@ -26,12 +26,14 @@ const PHOTO_SIZE = 33;
 type FormDataProps = {
   name: string;
   email: string;
-  password: string;
-  old_password: string;
-  confirm_password: string;
+  password?: string | null | undefined;
+  old_password?: string | null | undefined;
+  confirm_password?: string | null | undefined;
 }
 
 const profileSchema = yup.object({
+  email: yup.string().required('Informe o e-mail'),
+  old_password: yup.string().nullable().transform((value) => !!value ? value : null),
   name: yup
     .string()
     .required('Informe o nome'),
@@ -44,15 +46,8 @@ const profileSchema = yup.object({
     .string()
     .nullable()
     .transform((value) => !!value ? value : null)
-    .oneOf([yup.ref('password'), null], 'A confirmação de senha não confere.')
-    .when('password', {
-      is: (Field: any) => Field, 
-      then: yup
-        .string()
-        .nullable()
-        .required('Informe a confirmação da senha.')
-        .transform((value) => !!value ? value : null)
-    }),
+    .oneOf([yup.ref('password')], 'A confirmação de senha não confere.')
+    .when('password', ([password], schema) => password ? schema.required('Informe a confirmação da senha.') : schema),
 })
 
 export function Profile() {
@@ -74,21 +69,22 @@ export function Profile() {
     
     try {
       const photoSelected = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ['images'],
         quality: 1,
         aspect: [4, 4],
         allowsEditing: true,
       });
   
-      if(photoSelected.cancelled) {
+      if(photoSelected.canceled || !photoSelected.assets?.length) {
         return;
       }
 
-      if(photoSelected.uri) {
+      const photoAsset = photoSelected.assets[0];
+      if(photoAsset.uri) {
 
-        const photoInfo = await FileSystem.getInfoAsync(photoSelected.uri);
+        const photoInfo = await FileSystem.getInfoAsync(photoAsset.uri);
         
-        if(photoInfo.size && (photoInfo.size  / 1024 / 1024 ) > 5){
+        if(photoInfo.exists && photoInfo.size && (photoInfo.size  / 1024 / 1024 ) > 5){
           
           return toast.show({
             title: 'Essa imagem é muito grande. Escolha uma de até 5MB.',
@@ -97,12 +93,12 @@ export function Profile() {
           })
         }
 
-        const fileExtension = photoSelected.uri.split('.').pop();
+        const fileExtension = photoAsset.uri.split('.').pop();
 
         const photoFile = {
           name: `${user.name}.${fileExtension}`.toLowerCase(),
-          uri: photoSelected.uri,
-          type: `${photoSelected.type}/${fileExtension}`
+          uri: photoAsset.uri,
+          type: `${photoAsset.type}/${fileExtension}`
         } as any;
 
         const userPhotoUploadForm = new FormData();
@@ -276,7 +272,7 @@ export function Profile() {
           <Button 
             title="Atualizar" 
             mt={4} 
-            onPress={handleSubmit(handleProfileUpdate)}
+            onPress={() => handleSubmit(handleProfileUpdate)()}
             isLoading={isUpdating}
           />
         </Center>

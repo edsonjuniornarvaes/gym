@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { FlatList, Heading, HStack, Text, useToast, VStack } from 'native-base';
+import { Heading, HStack, Text, useToast, VStack } from 'native-base';
+import { FlatList } from 'react-native';
 
 import { api } from '@services/api';
 import { AppError } from '@utils/AppError';
@@ -91,11 +92,10 @@ export function Home() {
         )}
         horizontal
         showsHorizontalScrollIndicator={false}
-        _contentContainerStyle={{
-          px: 8,
+        contentContainerStyle={{
+          paddingHorizontal: 32,
         }}
-        my={10}
-        maxH={10}
+        style={{ marginVertical: 40, maxHeight: 40 }}
       />
 
       {
@@ -121,7 +121,7 @@ export function Home() {
               />
             )}
             showsVerticalScrollIndicator={false}
-            _contentContainerStyle={{
+            contentContainerStyle={{
               paddingBottom: 20
             }}
           />

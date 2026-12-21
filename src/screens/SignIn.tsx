@@ -106,7 +106,7 @@ export function SignIn() {
 
           <Button 
             title="Acessar" 
-            onPress={handleSubmit(handleSignIn)} 
+            onPress={() => handleSubmit(handleSignIn)()} 
             isLoading={isLoading}
           />
         </Center>

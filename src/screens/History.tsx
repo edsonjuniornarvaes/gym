@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { Heading, VStack, SectionList, Text, useToast } from 'native-base';
+import { Heading, VStack, Text, useToast } from 'native-base';
+import { SectionList } from 'react-native';
 
 import { api } from '@services/api';
 import { AppError } from '@utils/AppError';
@@ -55,8 +56,7 @@ export function History() {
             {section.title}
           </Heading>
         )}
-        px={8}
-        contentContainerStyle={exercises.length === 0 && { flex: 1, justifyContent: 'center' }}
+        contentContainerStyle={[{ paddingHorizontal: 32 }, exercises.length === 0 && { flex: 1, justifyContent: 'center' }]}
         ListEmptyComponent={() => (
           <Text color="gray.100" textAlign="center">
             Não há exercícios registrados ainda. {'\n'}
